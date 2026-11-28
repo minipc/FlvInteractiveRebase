@@ -18,7 +18,7 @@ namespace FlvInteractiveRebase
             if (output.Exists && !opts.Overwrite)
             {
                 if (!Program.Quite)
-                    Console.WriteLine("目标文件已经存在，使用 --force 参数覆盖目标位置文件");
+                    Console.WriteLine("The destination file already exists. Use --force to overwrite it");
                 return 1;
             }
 
@@ -26,20 +26,20 @@ namespace FlvInteractiveRebase
             if (!fib.Exists)
             {
                 if (!Program.Quite)
-                    Console.WriteLine("fib 文件不存在");
+                    Console.WriteLine("The fib file does not exist");
                 return 1;
             }
 
             using var streamReader = new StreamReader(fib.Open(FileMode.Open, FileAccess.Read, FileShare.Read));
 
             if (!Program.Quite)
-                Console.WriteLine("解析命令文件...");
+                Console.WriteLine("Parsing the command file...");
 
             var cmdFile = FlvInteractiveRebaseCommandFile.Deserialize(streamReader);
             var cmdTags = cmdFile.Tags.Where(x => x.Command != FlvInteractiveRebaseCommandFile.FlvTagCommand.Drop).ToList();
             var flvs = new Dictionary<string, (Stream fs, IEnumerable<FlvTag> tags)>();
 
-            { // 加载主文件
+            { // Load the main file
                 var input = File.Open(cmdFile.File.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
 
                 if (!cmdFile.File.SkipHash)
@@ -51,7 +51,7 @@ namespace FlvInteractiveRebase
                     if (hash != cmdFile.File.Hash)
                     {
                         if (!Program.Quite)
-                            Console.WriteLine("主 FLV 文件 Hash 不匹配");
+                            Console.WriteLine("The main FLV file hash does not match");
                         return 1;
                     }
                 }
@@ -60,10 +60,10 @@ namespace FlvInteractiveRebase
                 flvs.Add(string.Empty, (input, input_tags));
 
                 if (!Program.Quite)
-                    Console.WriteLine("主 FLV 文件读取完成...");
+                    Console.WriteLine("Main FLV file read complete...");
             }
 
-            // 加载其他文件
+            // Load other files
             foreach (var item in cmdTags.Where(x => x.Command == FlvInteractiveRebaseCommandFile.FlvTagCommand.Pick && x.From != FlvInteractiveRebaseCommandFile.TagFrom.Main))
                 switch (item.From)
                 {
@@ -83,17 +83,17 @@ namespace FlvInteractiveRebase
                                     if (item.Index >= tags.Length)
                                     {
                                         if (!Program.Quite)
-                                            Console.WriteLine($"文件 {item.FromFlvPath} 中只有 {tags.Length} 个 Tag，而命令需要第 {item.Index} 个");
+                                            Console.WriteLine($"File {item.FromFlvPath} contains only {tags.Length} Tags, but the command requests Tag {item.Index}");
                                         return 1;
                                     }
 
                                     if (!Program.Quite)
-                                        Console.WriteLine($"文件 {fi.FullName} 读取完成...");
+                                        Console.WriteLine($"Finished reading file {fi.FullName}");
                                 }
                                 else
                                 {
                                     if (!Program.Quite)
-                                        Console.WriteLine($"文件 {item.FromFlvPath} 不存在");
+                                        Console.WriteLine($"File {item.FromFlvPath} does not exist");
                                     return 1;
                                 }
                             }
@@ -112,12 +112,12 @@ namespace FlvInteractiveRebase
                                     flvs.Add(fi.FullName, (stream, new[] { tag }));
 
                                     if (!Program.Quite)
-                                        Console.WriteLine($"文件 {fi.FullName} 读取完成...");
+                                        Console.WriteLine($"Finished reading file {fi.FullName}");
                                 }
                                 else
                                 {
                                     if (!Program.Quite)
-                                        Console.WriteLine($"文件 {item.FromTagPath} 不存在");
+                                        Console.WriteLine($"File {item.FromTagPath} does not exist");
                                     return 1;
                                 }
                             }
@@ -127,7 +127,7 @@ namespace FlvInteractiveRebase
                         break;
                 }
 
-            // 加载 Inline 和 Script
+            // Load Inline and Script Tags
             {
                 var ms = new MemoryStream();
                 var inlineTags = new List<FlvTag>();
@@ -187,13 +187,13 @@ namespace FlvInteractiveRebase
             }
 
             if (!Program.Quite)
-                Console.WriteLine("开始写入 FLV 文件...");
+                Console.WriteLine("Starting to write the FLV file...");
 
             using (var output_fs = output.Open(FileMode.Create, FileAccess.ReadWrite, FileShare.None))
                 FlvWriter.WriteFile(output_fs, cmdTags, flvs);
 
             if (!Program.Quite)
-                Console.WriteLine("写入文件成功");
+                Console.WriteLine("File written successfully");
 
             return 0;
         }

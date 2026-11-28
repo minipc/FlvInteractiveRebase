@@ -15,33 +15,33 @@ namespace FlvInteractiveRebase
         {
         }
 
-        public override Func<string> RequiredWord => () => "必须.";
+        public override Func<string> RequiredWord => () => "Required.";
 
-        public override Func<string> ErrorsHeadingText => () => "错误:";
+        public override Func<string> ErrorsHeadingText => () => "Errors:";
 
-        public override Func<string> UsageHeadingText => () => "用法:";
+        public override Func<string> UsageHeadingText => () => "Usage:";
 
-        public override Func<string> OptionGroupWord => () => "分组";
+        public override Func<string> OptionGroupWord => () => "Group";
 
-        public override Func<bool, string> HelpCommandText => isOption => isOption ? "显示帮助." : "显示一个命令的详细信息.";
+        public override Func<bool, string> HelpCommandText => isOption => isOption ? "Display help." : "Display detailed information for a command.";
 
-        public override Func<bool, string> VersionCommandText => _ => "显示版本信息.";
+        public override Func<bool, string> VersionCommandText => _ => "Display version information.";
 
         public override Func<Error, string> FormatError => error =>
         {
             return error.Tag switch
             {
-                ErrorType.BadFormatTokenError => $"无法识别 '{((BadFormatTokenError)error).Token}'.",
-                ErrorType.MissingValueOptionError => $"参数 '{((MissingValueOptionError)error).NameInfo.NameText}' 没有值.",
-                ErrorType.UnknownOptionError => $"未知的参数 '{ ((UnknownOptionError)error).Token }'.",
-                ErrorType.MissingRequiredOptionError => ((MissingRequiredOptionError)error).NameInfo.Equals(NameInfo.EmptyName) ? "缺少一个必须的参数." : $"没有传递必须的参数 '{((MissingRequiredOptionError)error).NameInfo.NameText }'.",
+                ErrorType.BadFormatTokenError => $"Cannot recognize '{((BadFormatTokenError)error).Token}'.",
+                ErrorType.MissingValueOptionError => $"Option '{((MissingValueOptionError)error).NameInfo.NameText}' has no value.",
+                ErrorType.UnknownOptionError => $"Unknown option '{ ((UnknownOptionError)error).Token }'.",
+                ErrorType.MissingRequiredOptionError => ((MissingRequiredOptionError)error).NameInfo.Equals(NameInfo.EmptyName) ? "A required option is missing." : $"Required option '{((MissingRequiredOptionError)error).NameInfo.NameText }' was not provided.",
                 ErrorType.BadFormatConversionError => ((BadFormatConversionError)error).NameInfo.Equals(NameInfo.EmptyName) ? "A value not bound to option name is defined with a bad format." : "Option '" + ((BadFormatConversionError)error).NameInfo.NameText + "' is defined with a bad format.",
                 ErrorType.SequenceOutOfRangeError => ((SequenceOutOfRangeError)error).NameInfo.Equals(NameInfo.EmptyName) ? "A sequence value not bound to option name is defined with few items than equired." : "A sequence option '" + ((SequenceOutOfRangeError)error).NameInfo.NameText + "' is defined with fewer or more items than required.",
-                ErrorType.BadVerbSelectedError => $"子命令 '{((BadVerbSelectedError)error).Token}' 不存在.",
-                ErrorType.NoVerbSelectedError => "没选择子命令.",
-                ErrorType.RepeatedOptionError => $"传递了多次参数 '{((RepeatedOptionError)error).NameInfo.NameText}'.",
-                ErrorType.SetValueExceptionError => "设置参数值时发生错误 '" + (((SetValueExceptionError)error).NameInfo.NameText + "': ", ((SetValueExceptionError)error).Exception.Message),
-                ErrorType.MissingGroupOptionError => $"至少要传递参数组 '{((MissingGroupOptionError)error).Group}' ({string.Join(", ", ((MissingGroupOptionError)error).Names.Select(n => n.NameText))}) 中的一个参数.",
+                ErrorType.BadVerbSelectedError => $"Command '{((BadVerbSelectedError)error).Token}' does not exist.",
+                ErrorType.NoVerbSelectedError => "No command was selected.",
+                ErrorType.RepeatedOptionError => $"Option '{((RepeatedOptionError)error).NameInfo.NameText}' was provided more than once.",
+                ErrorType.SetValueExceptionError => "An error occurred while setting the option value '" + (((SetValueExceptionError)error).NameInfo.NameText + "': ", ((SetValueExceptionError)error).Exception.Message),
+                ErrorType.MissingGroupOptionError => $"At least one option from group '{((MissingGroupOptionError)error).Group}' ({string.Join(", ", ((MissingGroupOptionError)error).Names.Select(n => n.NameText))}) must be provided.",
                 ErrorType.GroupOptionAmbiguityError => "Both SetName and Group are not allowed in option: (" + ((GroupOptionAmbiguityError)error).Option.NameText + ")",
                 ErrorType.MultipleDefaultVerbsError => MultipleDefaultVerbsError.ErrorMessage,
                 _ => throw new InvalidOperationException(),
@@ -70,12 +70,12 @@ namespace FlvInteractiveRebase
                          select "'" + x.NameInfo.NameText + "', ").ToArray());
 
                     return
-                        new StringBuilder("参数")
+                        new StringBuilder("Options")
                                 .Append(": ")
                                 .Append(names[0..^2])
-                                .Append(" 不与: ")
+                                .Append(" are incompatible with: ")
                                 .Append(incompat[0..^2])
-                                .Append(" 兼容.")
+                                .Append(".")
                             .ToString();
                 }).ToArray();
             return string.Join(Environment.NewLine, msgs);

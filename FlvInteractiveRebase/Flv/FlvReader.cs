@@ -12,12 +12,12 @@ namespace FlvInteractiveRebase.Flv
         {
             if (stream.ReadByte() != 'F' || stream.ReadByte() != 'L' || stream.ReadByte() != 'V' || stream.ReadByte() != 1)
             {
-                throw new FlvException("输入数据不是 FLV");
+                throw new FlvException("The input data is not FLV");
             }
             stream.ReadByte();
             if (stream.ReadByte() != 0 || stream.ReadByte() != 0 || stream.ReadByte() != 0 || stream.ReadByte() != 9)
             {
-                throw new FlvException("FLV 文件版本不支持");
+                throw new FlvException("Unsupported FLV file version");
             }
 
             return ReadAllTagsFromstream(stream, tagNum);
@@ -25,7 +25,7 @@ namespace FlvInteractiveRebase.Flv
 
         public static FlvTag ReadFlvTag(Stream stream)
         {
-            const string Message = "输入数据不是 FLV Tag";
+            const string Message = "The input data is not an FLV Tag";
             if ((stream.Length - stream.Position) < 11)
                 throw new FlvException(Message);
 

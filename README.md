@@ -1,12 +1,12 @@
 # FlvInteractiveRebase
 
-一个对 FLV 文件进行 Tag 级别编辑的命令行工具
+A command-line tool for editing FLV files at the tag level.
 
 ## What's "Interactive Rebase"
 
-因为设计思路是参考了 git 的 `git rebase -i` 所以起名为 Flv Interactive Rebase.
+Flv Interactive Rebase is named after `git rebase -i`, whose design served as the main inspiration.
 
-## 用法
+## Usage
 
 ```bash
 .\FlvInteractiveRebase.exe parse input.flv tags.xml
@@ -14,7 +14,7 @@
 .\FlvInteractiveRebase.exe build tags.xml output.flv
 ```
 
-## 编译
+## Build
 
 ```bash
 dotnet publish -c release -r win-x64

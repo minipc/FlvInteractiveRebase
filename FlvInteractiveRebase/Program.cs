@@ -32,57 +32,57 @@ namespace FlvInteractiveRebase
             catch (FlvException flv)
             {
                 if (!Quite)
-                    Console.WriteLine($"读写 flv 文件时发生错误: {flv.Message}\n{flv.StackTrace}");
+                    Console.WriteLine($"Error reading or writing the FLV file: {flv.Message}\n{flv.StackTrace}");
                 return 1;
             }
             catch (FibException fib)
             {
                 if (!Quite)
-                    Console.WriteLine("解析 fib 文件时发生错误: " + fib.Message);
+                    Console.WriteLine("Error parsing the fib file: " + fib.Message);
                 return 1;
             }
             catch (Exception e)
             {
                 if (!Quite)
-                    Console.WriteLine("运行时出现错误: \n" + e.ToString());
+                    Console.WriteLine("Runtime error:\n" + e.ToString());
                 return 1;
             }
         }
 
         private static int RunAboutAndReturnExitCode(LaunchOptions.About opts)
         {
-            Console.WriteLine(@"FLV 文件编辑工具 fib (FlvInteractiveRebase) 录播姬QQ群内部测试版 beta 1
+            Console.WriteLine(@"FLV file editing tool fib (FlvInteractiveRebase) internal beta 1
     By genteure ( fib-beta@danmuji.org )
 
-本软件是一个命令行工具，不是双击打开运行的。
+This software is a command-line tool and is not meant to be run by double-clicking.
 
-软件核心功能：
-  - 对 FLV 进行 Tag 级别编辑处理，可用于解决各类奇葩问题
-  - 使用简单的文本文件作为命令格式，方便手工编辑...
-  - ...同时也方便编写脚本，实现自动化处理
-  - 命令文件相对更小易于传输，方便协助不太懂 FLV 细节的人修复文件
+Core features:
+  - Edit FLV files at the Tag level to resolve various unusual problems
+  - Use a simple text file as the command format for easy manual editing
+  - The text format also makes it easy to write scripts and automate processing
+  - Command files are small and easy to share, helping users who are less familiar with FLV details repair files
 
-软件主要用法：
-注：假设软件文件名为 fib
+Main usage:
+Note: assumes that the executable is named fib
 
-1. 读取 FLV 文件，生成命令文件
-  ./fib parse 有问题的.flv 命令.xml
+1. Read an FLV file and generate a command file
+  ./fib parse broken.flv command.xml
 
-2. 读取其他供参考或复制数据的 FLV 文件
-  ./fib parse 其他.flv 其他命令.xml
+2. Read another FLV file for reference or copying data
+  ./fib parse reference.flv reference-command.xml
 
-3. 手动编辑命令文本文件
+3. Edit the command text file manually
 
-4. 使用修改过的命令文件生成新的 FLV 文件
-  ./fib build 命令.xml 修复之后.flv
+4. Generate a new FLV file using the modified command file
+  ./fib build command.xml repaired.flv
 
-查看帮助请运行
+For help, run
   ./fib help
 ");
 
             if (!opts.SkipReadLine)
             {
-                Console.WriteLine("按回车键关闭...");
+                Console.WriteLine("Press Enter to close...");
                 Console.ReadLine();
             }
 
@@ -97,7 +97,7 @@ namespace FlvInteractiveRebase
             if (!input.Exists)
             {
                 if (!Quite)
-                    Console.WriteLine("FLV 文件不存在");
+                    Console.WriteLine("The FLV file does not exist");
                 return 1;
             }
 
@@ -105,14 +105,14 @@ namespace FlvInteractiveRebase
             if (fib.Exists && !opts.Overwrite)
             {
                 if (!Quite)
-                    Console.WriteLine("fib 文件已经存在，使用 --force 参数覆盖目标位置文件");
+                    Console.WriteLine("The fib file already exists. Use --force to overwrite the destination");
                 return 1;
             }
 
             using var flv_stream = input.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
 
             if (!Quite)
-                Console.WriteLine("读取 FLV 文件中...");
+                Console.WriteLine("Reading the FLV file...");
 
             string hash;
             if (opts.SkipHash)
@@ -130,7 +130,7 @@ namespace FlvInteractiveRebase
             var tags = FlvReader.ReadFlvFile(flv_stream);
 
             if (!Quite)
-                Console.WriteLine("FLV 文件读取完毕，生成 fib 命令文件...");
+                Console.WriteLine("FLV file read complete. Generating the fib command file...");
 
             var file = new FlvInteractiveRebaseCommandFile
             {
@@ -224,7 +224,7 @@ namespace FlvInteractiveRebase
             }
 
             if (!Quite)
-                Console.WriteLine("成功生成");
+                Console.WriteLine("Generated successfully");
 
             return 0;
         }
@@ -271,7 +271,7 @@ namespace FlvInteractiveRebase
                     if (fi.Exists && !opts.Overwrite)
                     {
                         if (!Quite)
-                            Console.WriteLine("文件已经存在，使用 --force 参数覆盖目标位置文件");
+                            Console.WriteLine("The file already exists. Use --force to overwrite the destination");
                         return 1;
                     }
 
@@ -283,7 +283,7 @@ namespace FlvInteractiveRebase
             else
             {
                 if (!Quite)
-                    Console.WriteLine($"文件中只有个 {tags.Length} Tag，而需要第 {opts.TagNum} 个 Tag");
+                    Console.WriteLine($"The file contains only {tags.Length} Tags, but Tag {opts.TagNum} was requested");
                 return 1;
             }
         }

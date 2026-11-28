@@ -13,45 +13,45 @@ namespace FlvInteractiveRebase.Fib
         public static readonly string InlineFileName = ".";
         private static readonly XmlSerializer xmlSerializer = new XmlSerializer(typeof(FlvInteractiveRebaseCommandFile));
         private const string COMMENT = @"
-文件说明
+File description
 
-本 XML 文件是软件 fib (FlvInteractiveRebase) 的命令文件
-可以使用 ./fib build 来根据本文件中的内容生成 FLV 文件
-如果需要传输本文件，强烈推荐压缩成压缩包，可以显著降低文件大小
+This XML file is the command file for fib (FlvInteractiveRebase).
+Use ./fib build to generate an FLV file from the contents of this file.
+If you need to share this file, compressing it into an archive is strongly recommended because it can significantly reduce file size.
 
-在下面 Tag 中：
+The following fields are defined for each Tag:
 
-Command 是对此 Tag 执行的操作，可选：
-- D, Drop 丢弃，也可以直接删除整个 Tag element
-- P, Pick 使用
-- I, Inline 用 HEX 字符串生成 Tag  TIP: 内容是 ./fib extract 不带输出路径时的运行结果
-- S, Script 用 Script Tag JSON 生成 Tag
+Command is the operation to perform on this Tag. Options:
+- D, Drop: discard the Tag; you can also delete the entire Tag element directly
+- P, Pick: use the Tag
+- I, Inline: generate a Tag from a HEX string. TIP: the content is the result of running ./fib extract without an output path
+- S, Script: generate a Tag from Script Tag JSON
 
-Index 是 Tag 在原 FLV 文件中的序号，注意 *不是* 在新文件中的序号。
+Index is the Tag index in the original FLV file. Note that this is *not* the index in the new file.
 
-TimeStamp 是 Tag 在新文件中会使用的时间戳，格式是 ISO 8601 的 Durations
+TimeStamp is the timestamp used for the Tag in the new file. The format is an ISO 8601 duration.
 https://en.wikipedia.org/wiki/ISO_8601#Durations
 
-From 会使 fib 从另一个 FLV 中获取 Tag （见下面的示例）
-Raw 会使 fib 从另一个文件中读取一个独立的 Tag （见下面的示例）
+From makes fib obtain the Tag from another FLV file (see the examples below).
+Raw makes fib read a standalone Tag from another file (see the examples below).
 
-只有上述五个参数会对输出的新 FLV 文件产生影响
-下面的五个参数均为展示用，不影响输出的新文件
+Only the five parameters above affect the generated FLV file.
+The five parameters below are for display only and do not affect the generated file.
 
-Type 是 Tag 的类型 (Script, Audio, Video)
-Size 是 Tag 的数据大小，不包括 11 字节 Tag Header 的大小
-Offset 是 Tag 在原文件中开始的位置
+Type is the Tag type (Script, Audio, Video).
+Size is the Tag data size, excluding the 11-byte Tag Header.
+Offset is the starting position of the Tag in the original file.
 
-Header 为 true 时说明这是个 Header Tag
-Keyframe 为 true 时说明这是个关键帧
+Header being true indicates that this is a Header Tag.
+Keyframe being true indicates that this is a keyframe.
 
-示例：
+Examples:
 <Tag Command=""Pick"" Index=""0"" TimeStamp=""PT0S"" Type=""Script"" Size=""1094"" Offset=""13"" />
 <Tag Command=""Drop"" Index=""0"" TimeStamp=""PT0S"" Type=""Script"" Size=""1094"" Offset=""13"" />
 <Tag Command=""D"" Index=""0"" TimeStamp=""PT0S"" Type=""Script"" Size=""1094"" Offset=""13"" />
 <Tag Command=""Pick"" Index=""2"" TimeStamp=""PT0S"" Type=""Video"" Size=""34"" Offset=""1160"" Keyframe=""true"" Header=""true"" />
-<Tag Command=""P"" Index=""1"" TimeStamp=""PT0S"" From=""D:\视频\另一个视频文件.flv"" />
-<Tag Command=""P"" Index=""0"" TimeStamp=""PT0S"" Raw=""D:\视频\一个独立的Tag.blob"" />
+<Tag Command=""P"" Index=""1"" TimeStamp=""PT0S"" From=""D:\Video\AnotherVideo.flv"" />
+<Tag Command=""P"" Index=""0"" TimeStamp=""PT0S"" Raw=""D:\Video\StandaloneTag.blob"" />
 ";
 
         [XmlElement("Source")]
@@ -69,7 +69,7 @@ Keyframe 为 true 时说明这是个关键帧
             if (xmlSerializer.Deserialize(textReader) is FlvInteractiveRebaseCommandFile file)
                 return file;
             else
-                throw new FibException("输入文件不是 fib 命令文件");
+                throw new FibException("The input file is not a fib command file");
         }
 
         public class FlvFile
