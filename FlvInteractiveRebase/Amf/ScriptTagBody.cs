@@ -1,25 +1,20 @@
-﻿using Newtonsoft.Json;
-using System.IO;
+﻿using System.IO;
 using System.Text;
+using System.Text.Json;
 
 namespace FlvInteractiveRebase.Amf
 {
     public class ScriptTagBody
     {
-        private static readonly JsonSerializerSettings settings = new JsonSerializerSettings
-        {
-            DateParseHandling = DateParseHandling.DateTimeOffset,
-            DateFormatHandling = DateFormatHandling.IsoDateFormat,
-            DateTimeZoneHandling = DateTimeZoneHandling.RoundtripKind,
-        };
-
         public IScriptDataValue.String Name { get; set; } = string.Empty;
 
         public IScriptDataValue.Object Value { get; set; } = new IScriptDataValue.Object();
 
-        public static ScriptTagBody Parse(string json) => JsonConvert.DeserializeObject<ScriptTagBody>(json, settings)!;
+        public static ScriptTagBody Parse(string json) =>
+            JsonSerializer.Deserialize(json, ScriptTagJsonContext.Default.ScriptTagBody)
+            ?? throw new JsonException("The script tag body JSON cannot be null.");
 
-        public string ToJson() => JsonConvert.SerializeObject(this, settings);
+        public string ToJson() => JsonSerializer.Serialize(this, ScriptTagJsonContext.Default.ScriptTagBody);
 
         public static ScriptTagBody Parse(byte[] bytes)
         {

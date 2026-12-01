@@ -1,6 +1,4 @@
-﻿using JsonSubTypes;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
+﻿using System.Text.Json.Serialization;
 using System;
 using System.Buffers.Binary;
 using System.Collections;
@@ -13,22 +11,9 @@ using System.Text;
 
 namespace FlvInteractiveRebase.Amf
 {
-    [JsonObject(MemberSerialization = MemberSerialization.OptIn)]
-    [JsonConverter(typeof(JsonSubtypes), nameof(Type))]
-    [JsonSubtypes.KnownSubType(typeof(Number), ScriptDataValueType.Number)]
-    [JsonSubtypes.KnownSubType(typeof(Boolean), ScriptDataValueType.Boolean)]
-    [JsonSubtypes.KnownSubType(typeof(String), ScriptDataValueType.String)]
-    [JsonSubtypes.KnownSubType(typeof(Object), ScriptDataValueType.Object)]
-    [JsonSubtypes.KnownSubType(typeof(Null), ScriptDataValueType.Null)]
-    [JsonSubtypes.KnownSubType(typeof(Undefined), ScriptDataValueType.Undefined)]
-    [JsonSubtypes.KnownSubType(typeof(Reference), ScriptDataValueType.Reference)]
-    [JsonSubtypes.KnownSubType(typeof(EcmaArray), ScriptDataValueType.EcmaArray)]
-    [JsonSubtypes.KnownSubType(typeof(StrictArray), ScriptDataValueType.StrictArray)]
-    [JsonSubtypes.KnownSubType(typeof(Date), ScriptDataValueType.Date)]
-    [JsonSubtypes.KnownSubType(typeof(LongString), ScriptDataValueType.LongString)]
+    [JsonConverter(typeof(ScriptDataValueJsonConverter))]
     public interface IScriptDataValue
     {
-        [JsonProperty]
         ScriptDataValueType Type { get; }
 
         void WriteTo(Stream stream);
@@ -131,7 +116,7 @@ namespace FlvInteractiveRebase.Amf
             }
         }
 
-        [JsonConverter(typeof(StringEnumConverter))]
+        [JsonConverter(typeof(JsonStringEnumConverter<ScriptDataValueType>))]
         public enum ScriptDataValueType : byte
         {
             Number = 0,
@@ -154,7 +139,6 @@ namespace FlvInteractiveRebase.Amf
         {
             public ScriptDataValueType Type => ScriptDataValueType.Number;
 
-            [JsonProperty]
             public double Value { get; set; }
 
             public void WriteTo(Stream stream)
@@ -180,7 +164,6 @@ namespace FlvInteractiveRebase.Amf
         {
             public ScriptDataValueType Type => ScriptDataValueType.Boolean;
 
-            [JsonProperty]
             public bool Value { get; set; }
 
             public void WriteTo(Stream stream)
@@ -198,11 +181,12 @@ namespace FlvInteractiveRebase.Amf
         }
 
         [DebuggerDisplay("AmfString, {Value}")]
+        [JsonConverter(typeof(ScriptDataValueStringJsonConverter))]
         public class String : IScriptDataValue
         {
             public ScriptDataValueType Type => ScriptDataValueType.String;
 
-            [JsonProperty(Required = Required.Always)]
+            [JsonRequired]
             public string Value { get; set; } = string.Empty;
 
             public void WriteTo(Stream stream)
@@ -230,11 +214,11 @@ namespace FlvInteractiveRebase.Amf
 
         [DebuggerTypeProxy(typeof(AmfDictionaryDebugView))]
         [DebuggerDisplay("AmfObject, Count = {Count}")]
+        [JsonConverter(typeof(ScriptDataValueObjectJsonConverter))]
         public class Object : IScriptDataValue, IDictionary<string, IScriptDataValue>, ICollection<KeyValuePair<string, IScriptDataValue>>, IEnumerable<KeyValuePair<string, IScriptDataValue>>, IReadOnlyCollection<KeyValuePair<string, IScriptDataValue>>, IReadOnlyDictionary<string, IScriptDataValue>
         {
             public ScriptDataValueType Type => ScriptDataValueType.Object;
 
-            [JsonProperty]
             public Dictionary<string, IScriptDataValue> Value { get; set; } = new Dictionary<string, IScriptDataValue>();
 
             public void WriteTo(Stream stream)
@@ -321,7 +305,6 @@ namespace FlvInteractiveRebase.Amf
         {
             public ScriptDataValueType Type => ScriptDataValueType.Reference;
 
-            [JsonProperty]
             public ushort Value { get; set; }
 
             public void WriteTo(Stream stream)
@@ -343,11 +326,11 @@ namespace FlvInteractiveRebase.Amf
 
         [DebuggerTypeProxy(typeof(AmfDictionaryDebugView))]
         [DebuggerDisplay("AmfEcmaArray, Count = {Count}")]
+        [JsonConverter(typeof(ScriptDataValueEcmaArrayJsonConverter))]
         public class EcmaArray : IScriptDataValue, IDictionary<string, IScriptDataValue>, ICollection<KeyValuePair<string, IScriptDataValue>>, IEnumerable<KeyValuePair<string, IScriptDataValue>>, IReadOnlyCollection<KeyValuePair<string, IScriptDataValue>>, IReadOnlyDictionary<string, IScriptDataValue>
         {
             public ScriptDataValueType Type => ScriptDataValueType.EcmaArray;
 
-            [JsonProperty]
             public Dictionary<string, IScriptDataValue> Value { get; set; } = new Dictionary<string, IScriptDataValue>();
 
             public void WriteTo(Stream stream)
@@ -405,11 +388,11 @@ namespace FlvInteractiveRebase.Amf
 
         [DebuggerTypeProxy(typeof(AmfCollectionDebugView))]
         [DebuggerDisplay("AmfStrictArray, Count = {Count}")]
+        [JsonConverter(typeof(ScriptDataValueStrictArrayJsonConverter))]
         public class StrictArray : IScriptDataValue, IList<IScriptDataValue>, ICollection<IScriptDataValue>, IEnumerable<IScriptDataValue>, IReadOnlyCollection<IScriptDataValue>, IReadOnlyList<IScriptDataValue>
         {
             public ScriptDataValueType Type => ScriptDataValueType.StrictArray;
 
-            [JsonProperty]
             public List<IScriptDataValue> Value { get; set; } = new List<IScriptDataValue>();
 
             public void WriteTo(Stream stream)
@@ -450,7 +433,6 @@ namespace FlvInteractiveRebase.Amf
 
             public ScriptDataValueType Type => ScriptDataValueType.Date;
 
-            [JsonProperty]
             public DateTimeOffset Value { get; set; }
 
             public void WriteTo(Stream stream)
@@ -477,11 +459,12 @@ namespace FlvInteractiveRebase.Amf
         }
 
         [DebuggerDisplay("AmfLongString, {Value}")]
+        [JsonConverter(typeof(ScriptDataValueLongStringJsonConverter))]
         public class LongString : IScriptDataValue
         {
             public ScriptDataValueType Type => ScriptDataValueType.LongString;
 
-            [JsonProperty(Required = Required.Always)]
+            [JsonRequired]
             public string Value { get; set; } = string.Empty;
 
             public void WriteTo(Stream stream)
