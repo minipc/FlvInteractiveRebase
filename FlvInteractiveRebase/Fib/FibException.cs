@@ -15,5 +15,5 @@ namespace FlvInteractiveRebase.Fib
         public FibException(string? message, Exception? innerException) : base(message, innerException)
         {
         }
-
+    }
 }

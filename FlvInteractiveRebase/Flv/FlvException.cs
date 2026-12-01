@@ -15,5 +15,5 @@ namespace FlvInteractiveRebase.Flv
         public FlvException(string? message, Exception? innerException) : base(message, innerException)
         {
         }
-
+    }
 }

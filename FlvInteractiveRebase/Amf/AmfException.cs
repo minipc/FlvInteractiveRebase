@@ -7,4 +7,5 @@ namespace FlvInteractiveRebase.Amf
         public AmfException() { }
         public AmfException(string? message) : base(message) { }
         public AmfException(string? message, Exception? innerException) : base(message, innerException) { }
+    }
 }
