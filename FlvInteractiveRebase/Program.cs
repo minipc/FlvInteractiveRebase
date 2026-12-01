@@ -1,9 +1,8 @@
-﻿using CommandLine;
-using CommandLine.Text;
-using FlvInteractiveRebase.Amf;
+﻿using FlvInteractiveRebase.Amf;
 using FlvInteractiveRebase.Fib;
 using FlvInteractiveRebase.Flv;
 using System;
+using System.CommandLine.Parsing;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -20,14 +19,7 @@ namespace FlvInteractiveRebase
         {
             try
             {
-                SentenceBuilder.Factory = () => FibSentenceBuilder.Singleton;
-                return Parser.Default.ParseArguments<LaunchOptions.About, LaunchOptions.Parse, LaunchOptions.Build, LaunchOptions.Extract>(args)
-                    .MapResult(
-                    (LaunchOptions.About opts) => RunAboutAndReturnExitCode(opts),
-                    (LaunchOptions.Parse opts) => RunParseAndReturnExitCode(opts),
-                    (LaunchOptions.Build opts) => RunBuildAndReturnExitCode(opts),
-                    (LaunchOptions.Extract opts) => RunExtractAndReturnExitCode(opts),
-                    errs => 1);
+                return CommandLineParser.Parse(LaunchOptions.CreateCommand(), args).Invoke();
             }
             catch (FlvException flv)
             {
@@ -49,7 +41,7 @@ namespace FlvInteractiveRebase
             }
         }
 
-        private static int RunAboutAndReturnExitCode(LaunchOptions.About opts)
+        internal static int RunAboutAndReturnExitCode(LaunchOptions.About opts)
         {
             Console.WriteLine(@"FLV file editing tool fib (FlvInteractiveRebase) internal beta 1
     By genteure ( fib-beta@danmuji.org )
@@ -89,7 +81,7 @@ For help, run
             return 0;
         }
 
-        private static int RunParseAndReturnExitCode(LaunchOptions.Parse opts)
+        internal static int RunParseAndReturnExitCode(LaunchOptions.Parse opts)
         {
             Quite = opts.Quite;
 
@@ -229,14 +221,14 @@ For help, run
             return 0;
         }
 
-        private static int RunBuildAndReturnExitCode(LaunchOptions.Build opts)
+        internal static int RunBuildAndReturnExitCode(LaunchOptions.Build opts)
         {
             Quite = opts.Quite;
 
             return FileBuilder.RunBuildAndReturnExitCode(opts);
         }
 
-        private static int RunExtractAndReturnExitCode(LaunchOptions.Extract opts)
+        internal static int RunExtractAndReturnExitCode(LaunchOptions.Extract opts)
         {
             Quite = opts.Quite;
 
