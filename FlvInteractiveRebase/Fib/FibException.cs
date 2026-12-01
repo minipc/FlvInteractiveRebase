@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.Serialization;
 
 namespace FlvInteractiveRebase.Fib
 {
@@ -17,8 +16,4 @@ namespace FlvInteractiveRebase.Fib
         {
         }
 
-        protected FibException(SerializationInfo info, StreamingContext context) : base(info, context)
-        {
-        }
-    }
 }
